@@ -1,0 +1,31 @@
+name: Energiegegevens ophalen
+on:
+  schedule:
+    - cron: '23 4 10 * *'  # tarieffiches: de 10e van elke maand, rond 5.23 of 6.23 uur
+    - cron: '41 4 * * 1'   # alleen beursprijzen: elke maandag
+  workflow_dispatch:       # knop "Run workflow": haalt meteen alles op
+permissions:
+  contents: write
+concurrency:
+  group: ophalen
+jobs:
+  ophalen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fiches en beursprijzen ophalen
+        env:
+          FICHES: ${{ github.event.schedule == '41 4 * * 1' && 'nee' || 'ja' }}
+        run: node script/ophalen.mjs
+      - name: Bewaren
+        if: always()
+        run: |
+          git config user.name "energie-data"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Gegevens bijgewerkt"
+          git push

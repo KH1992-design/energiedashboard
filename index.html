@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="nl-BE"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Energiedashboard</title><link rel="icon" href="app/icoon-192.png"><link rel="apple-touch-icon" href="app/icoon-192.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f5f4f0"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1b1b19">
-<link rel="stylesheet" href="app/stijl.css"></head><body><main id="dash-root">
-<div class="en">
+<meta name="color-scheme" content="only light"><meta name="theme-color" content="#f6f8fb">
+<link rel="stylesheet" href="app/stijl.css?v=12"></head><body><main id="dash-root">
+<div class="en laden">
 <section class="en-hero" id="overzicht">
 <header><h1 id="titel">Jullie energie en wat een investering oplevert</h1>
 <p class="en-mut">Kies het tarief en je situatie, en zie wat een batterij, warmtepomp of airco bij jullie opbrengt.</p></header>
@@ -14,10 +14,15 @@
 <div class="en-split" data-draw="split" data-source="kost"></div>
 <div class="en-leg"><span><i data-kleur="stroom"></i>Elektriciteit <b data-draw="k-el" data-source="kost" data-field="totaal" data-where="post=Elektriciteit">—</b></span><span><i data-kleur="gas"></i>Gas <b data-draw="k-gas" data-source="kost" data-field="totaal" data-where="post=Gas">—</b></span></div></div>
 </section>
-<section class="en-card" id="start" hidden><h2>Begin met jullie meterdata</h2><p class="en-mut">Op dit toestel staan nog geen gegevens. Zet een back-up terug, of voeg de csv-bestanden van Fluvius toe.</p><div class="en-rij" style="margin-top:14px"><button type="button" class="en-btn hoofd" data-begin="backup">Back-up terugzetten</button><button type="button" class="en-btn" data-begin="meterdata">Csv-bestanden toevoegen</button></div></section>
+<section class="en-card en-start" id="start" hidden><img src="app/icoon-192.png" alt="" width="72" height="72"><h1>Welkom bij je energiedashboard</h1><p class="en-mut">Je verbruik staat nog niet op dit toestel. Kies je back-upbestand en alles staat meteen klaar.</p>
+<button type="button" class="en-btn hoofd groot" data-begin="terugzetten">Back-up kiezen</button><p class="en-cap">Het bestand begint met <b>energie-backup</b> en staat meestal bij je downloads.</p>
+<div data-draw="backupstatus" aria-live="polite"></div>
+<details><summary>Ik heb geen back-up</summary><p class="en-mut">Download bij Mijn Fluvius je kwartiertotalen voor stroom en je uurtotalen voor gas, en kies die bestanden hier.</p><button type="button" class="en-btn" data-begin="csv">Fluvius-bestanden kiezen</button><div data-draw="csvstatus" aria-live="polite"></div></details>
+<p class="en-cap">Je gegevens blijven op dit toestel. Ze worden nergens naartoe gestuurd.</p></section>
+
 <p class="en-card en-fout" data-geenopslag hidden>Deze browser kan niets bewaren. Open de pagina in een gewoon venster, niet in privémodus.</p>
 <div class="en-tabs" role="tablist" aria-label="Onderdelen">
-<button type="button" role="tab" data-tab="verbruik" aria-selected="true">Verbruik</button><button type="button" role="tab" data-tab="slim" aria-selected="false">Slim<span class="en-lang"> verbruiken</span></button><button type="button" role="tab" data-tab="tarieven" aria-selected="false">Tarieven</button><button type="button" role="tab" data-tab="gegevens" aria-selected="false">Gegevens</button><button type="button" role="tab" data-tab="advies" aria-selected="false">Invest<span class="en-lang">eringen</span><span class="en-kort">.</span></button>
+<button type="button" role="tab" data-tab="verbruik" aria-selected="true"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M22 20V8"/></svg><span>Verbruik</span></button><button type="button" role="tab" data-tab="slim" aria-selected="false"><svg viewBox="0 0 26 24" aria-hidden="true"><circle cx="13" cy="12" r="4.5"/><path d="M13 2v2M13 20v2M3 12h2M21 12h2M6 5l1.4 1.4M18.600 17.600 20 19M6 19l1.400-1.400M18.600 6.400 20 5"/></svg><span>Slim<span class="en-lang"> verbruiken</span></span></button><button type="button" role="tab" data-tab="tarieven" aria-selected="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M18 6.500A7.500 7.500 0 1 0 18 17.500M4 10.500h10M4 13.500h9"/></svg><span>Tarieven</span></button><button type="button" role="tab" data-tab="gegevens" aria-selected="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 3v11M8.500 9.500 13 14l4.500-4.500M4 16v4h18v-4"/></svg><span>Gegevens</span></button><button type="button" role="tab" data-tab="advies" aria-selected="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M3 12 13 4l10 8M6 10v10h14V10M13 17v-5M10.500 14 13 11.500 15.500 14"/></svg><span>Invest<span class="en-lang">eringen</span><span class="en-kort">.</span></span></button>
 </div>
 
 <section class="en-tab" id="verbruik">
@@ -31,19 +36,19 @@
 <div class="en-card" id="piek" data-embeddable><h2>Maandpieken</h2><p class="en-mut">Hoogste kwartiervermogen per maand in kW. De lijn is het minimum van 2,5 kW dat je altijd betaalt.</p><div class="en-plot" data-draw="piek" data-source="maanden"></div></div>
 </div>
 <div class="en-card" id="weer" data-embeddable><h2>Stookten jullie zuiniger, of was het gewoon zachter?</h2>
-<p class="en-mut">Graaddagen meten hoe koud het was in Ukkel. Het gecorrigeerde gasverbruik toont wat jullie in een normaal jaar van 2.187 graaddagen zouden verbruiken. Hoe lager het verbruik per graaddag, hoe zuiniger.</p>
-<div class="en-wrap" style="margin-top:12px"><table data-source="weercorrectie" data-row-key="periode"><thead><tr><th data-field="periode">Periode</th><th data-field="graaddagen">Graaddagen</th><th data-field="gas">Gas gemeten (kWh)</th><th data-field="gecorrigeerd">Gas gecorrigeerd (kWh)</th><th data-field="per_graaddag">kWh per graaddag</th></tr></thead><tbody data-draw="weer"></tbody></table></div>
-<p style="margin-top:12px">Per graaddag verbruikten jullie het laatste jaar <b data-draw="w-verschil" data-source="weerverschil" data-field="procent" data-row="0">—</b> tegenover het jaar ervoor.</p></div>
+<p class="en-mut">Hoe lager het verbruik per graaddag, hoe zuiniger jullie stookten.</p>
+<div class="en-wrap" style="margin-top:12px"><table class="draai" style="--n:5" data-source="weercorrectie" data-row-key="periode"><thead><tr><th data-field="periode">Periode</th><th data-field="graaddagen">Graaddagen</th><th data-field="gas">Gas gemeten (kWh)</th><th data-field="gecorrigeerd">Gas gecorrigeerd (kWh)</th><th data-field="per_graaddag">kWh per graaddag</th></tr></thead><tbody data-draw="weer"></tbody></table></div>
+<p style="margin-top:12px">Per graaddag verbruikten jullie het laatste jaar <b data-draw="w-verschil" data-source="weerverschil" data-field="procent" data-row="0">—</b> tegenover het jaar ervoor.</p><details class="en-uitleg"><summary>Wat zijn graaddagen?</summary><p class="en-cap">Graaddagen meten hoe koud het was in Ukkel. Het gecorrigeerde gasverbruik toont wat jullie in een normaal jaar van 2.187 graaddagen zouden verbruiken.</p></details></div>
 <div class="en-card" id="jaren"><h2>Drie jaar naast elkaar</h2>
-<div class="en-wrap"><table data-source="jaren" data-row-key="periode"><thead><tr><th data-field="periode">Periode</th><th data-field="afname">Afname (kWh)</th><th data-field="injectie">Injectie (kWh)</th><th data-field="gas">Gas (kWh)</th><th data-field="verwarming">waarvan verwarming</th><th data-field="warm_water">waarvan warm water</th><th data-field="piek">Aangerekende piek (kW)</th></tr></thead><tbody data-draw="jaren"></tbody></table></div>
-<p class="en-cap" style="margin-top:10px">Telkens een volledig jaar tot de laatste dag met meetgegevens; de piek is het gemiddelde van twaalf maandpieken. De splitsing van gas is een schatting op basis van het zomerverbruik. Er is niet gecorrigeerd voor koude of zachte winters.</p></div>
+<div class="en-wrap"><table class="draai" style="--n:7" data-source="jaren" data-row-key="periode"><thead><tr><th data-field="periode">Periode</th><th data-field="afname">Afname (kWh)</th><th data-field="injectie">Injectie (kWh)</th><th data-field="gas">Gas (kWh)</th><th data-field="verwarming">waarvan verwarming</th><th data-field="warm_water">waarvan warm water</th><th data-field="piek">Aangerekende piek (kW)</th></tr></thead><tbody data-draw="jaren"></tbody></table></div>
+<details class="en-uitleg"><summary>Meer uitleg</summary><p class="en-cap" style="margin-top:10px">Telkens een volledig jaar tot de laatste dag met meetgegevens; de piek is het gemiddelde van twaalf maandpieken. De splitsing van gas is een schatting op basis van het zomerverbruik. Er is niet gecorrigeerd voor koude of zachte winters.</p></details></div>
 </section>
 
 <section class="en-tab" id="slim" hidden>
 <div class="en-card" id="maandpieken"><h2>Wat veroorzaakte jullie maandpieken?</h2>
-<p class="en-mut">Het hoogste kwartier van elke maand bepaalt je capaciteitstarief. De omschrijving is een inschatting op basis van tijdstip en duur. Weet je wat er aanstond, noteer het dan.</p>
-<div class="en-wrap" style="margin-top:12px"><table data-source="piekmoment" data-row-key="moment"><thead><tr><th data-field="moment">Moment</th><th data-field="piek">Piek (kW)</th><th data-field="duur">Duur (min)</th><th data-field="meerkost">Meerkost (€)</th><th data-field="patroon" class="links">Patroon</th><th>Notitie</th></tr></thead><tbody data-draw="pieken"></tbody></table></div>
-<p class="en-cap" style="margin-top:10px">Duur: aaneengesloten kwartieren boven 1,5 kW. Meerkost: wat de piek boven het minimum van 2,5 kW kostte. Samen is dat € <span data-draw="p-som" data-source="pieksom" data-field="meerkost" data-row="0">—</span> over twaalf maanden.</p>
+<p class="en-mut">Het hoogste kwartier van elke maand bepaalt je capaciteitstarief. Open een piek om te noteren wat er aanstond.</p>
+<div class="en-wrap" style="margin-top:12px"><table class="klap" data-source="piekmoment" data-row-key="moment"><thead><tr><th data-field="moment">Moment</th><th data-field="piek" data-kern="" data-na=" kW">Piek (kW)</th><th data-field="duur">Duur (min)</th><th data-field="meerkost">Meerkost (€)</th><th data-field="patroon" class="links">Patroon</th><th>Notitie</th></tr></thead><tbody data-draw="pieken"></tbody></table></div>
+<p class="en-cap" style="margin-top:10px">Boven het minimum van 2,5 kW kostten deze pieken samen € <span data-draw="p-som" data-source="pieksom" data-field="meerkost" data-row="0">—</span> over twaalf maanden.</p><details class="en-uitleg"><summary>Meer uitleg</summary><p class="en-cap">Duur: aaneengesloten kwartieren boven 1,5 kW. Meerkost: wat de piek boven het minimum van 2,5 kW kostte. Het patroon is een inschatting op basis van tijdstip en duur.</p></details>
 <p class="en-fout" data-nootfout hidden>De notitie is niet bewaard. Mogelijk is er geen opslagruimte op dit toestel, of je browser staat in privémodus.</p></div>
 <div class="en-two">
 <div class="en-card" id="piekuren" data-embeddable><h2>Wanneer zitten jullie boven 2,5 kW?</h2><p class="en-mut">Aantal kwartieren boven 2,5 kW over de laatste drie jaar, per weekdag en uur</p><div class="en-plot" style="min-height:220px" data-draw="piekuren" data-source="piekuren"></div></div>
@@ -55,31 +60,31 @@
 <div class="en-kpis"><div class="vak v-goed"><div class="en-cap">Besparing met het gekozen tarief</div><div class="en-big">€ <span data-draw="s-euro" data-source="schuifwinst" data-field="besparing" data-row="0">—</span> <small>per jaar</small></div></div><div class="vak v-zon"><div class="en-cap">Waarvan op eigen zonnestroom</div><div class="en-big"><span data-draw="s-zon" data-source="schuifwinst" data-field="zon" data-row="0">—</span> <small>%</small></div></div></div>
 <div class="en-plot" data-draw="schuif" data-source="verschuif"></div>
 <div class="en-leg"><span><i data-kleur="zon"></i>Op zonnestroom</span><span><i data-kleur="stroom"></i>Nog van het net</span></div>
-<p class="en-cap" style="margin-top:10px">kWh per maand. Bij een vast tarief telt alleen de zonnestroom; bij een dynamisch tarief ook het prijsverschil tussen avond en middag.</p></div>
+<details class="en-uitleg"><summary>Meer uitleg</summary><p class="en-cap" style="margin-top:10px">kWh per maand. Bij een vast tarief telt alleen de zonnestroom; bij een dynamisch tarief ook het prijsverschil tussen avond en middag.</p></details></div>
 </section>
 
 <section class="en-tab" id="tarieven" hidden>
 <div class="en-card" id="tariefkeuze"><h2>Met welk tarief wordt gerekend?</h2>
-<p class="en-mut">Kies hier jullie eigen contract. De keuze wordt onthouden en werkt door in het hele dashboard. Een nieuwe fiche verandert hier niets tot je ze zelf kiest.</p>
+<p class="en-mut">Kies jullie eigen contract. Het hele dashboard rekent ermee.</p>
 <div class="en-ctl"><label class="en-veld"><span>Elektriciteit</span><select class="dash-select" data-draw="kies-elk" data-source="kaarten"></select></label><label class="en-veld"><span>Gas</span><select class="dash-select" data-draw="kies-gask" data-source="kaarten"></select></label><label class="en-veld"><span>Netgebied</span><select class="dash-select" data-draw="f-net" data-source="nettarieven"></select></label></div></div>
 <div class="en-card" id="aanbieders"><h2>Welke tariefsoorten vergelijken?</h2>
-<p class="en-mut">De nieuwste tarieven van Energie.be komen vanzelf binnen, elke maand na de 10e. Je kunt fiches ook onderaan zelf opladen. Vink uit wat je niet wilt zien.</p>
+<p class="en-mut">Nieuwe tarieven van Energie.be komen elke maand na de 10e vanzelf binnen.</p>
 <div class="en-ctl"><fieldset><legend>Tariefsoorten</legend><div class="en-seg"><label><input type="checkbox" data-aanbod="types" value="vast" checked><span>Vast</span></label><label><input type="checkbox" data-aanbod="types" value="variabel" checked><span>Variabel</span></label><label><input type="checkbox" data-aanbod="types" value="dynamisch" checked><span>Dynamisch</span></label></div></fieldset></div>
 <p class="en-fout" data-aanbodfout hidden>Je keuze is niet bewaard. Mogelijk is er geen opslagruimte op dit toestel, of je browser staat in privémodus.</p></div>
 <div class="en-card" id="fiches"><h2>Tarieffiches vergeleken op jullie verbruik</h2>
 <p class="en-mut">Jaarkost met het verbruik van het laatste jaar, inclusief netkosten en de gekozen heffingen.</p>
-<div class="en-wrap" style="margin-top:12px"><table data-source="fichekost" data-row-key="fiche"><thead><tr><th data-field="fiche">Fiche</th><th data-field="soort">Soort</th><th data-field="energieprijs">Energieprijs (c€/kWh)</th><th data-field="jaarkost">Jaarkost (€)</th><th></th></tr></thead><tbody data-draw="fiches"></tbody></table></div>
+<div class="en-wrap" style="margin-top:12px"><table class="klap" data-source="fichekost" data-row-key="fiche"><thead><tr><th data-field="fiche">Fiche</th><th data-field="soort">Soort</th><th data-field="energieprijs">Energieprijs (c€/kWh)</th><th data-field="jaarkost" data-kern="€ ">Jaarkost (€)</th><th></th></tr></thead><tbody data-draw="fiches"></tbody></table></div>
 <p class="en-fout" data-melding="wisfout" hidden>Verwijderen is niet gelukt. Mogelijk is er geen opslagruimte op dit toestel, of je browser staat in privémodus.</p></div>
 <div class="en-card" id="dynamisch" data-embeddable><h2>Vast, variabel of dynamisch?</h2>
-<p class="en-mut">Jaarkost voor elektriciteit op jullie eigen kwartierverbruik. Dynamische contracten zijn berekend met de echte beursprijs van elk kwartier. Bij een variabel contract geldt de geschatte jaarprijs op de fiche.</p>
-<div class="en-wrap" style="margin-top:12px"><table data-source="dynamiek" data-row-key="contract"><thead><tr><th data-field="contract">Contract</th><th data-field="laatste">Laatste jaar (€)</th><th data-field="vorige">Jaar ervoor (€)</th><th data-field="duur">Aan beursprijs laatste 3 maanden (€)</th><th data-field="batterij">Laatste jaar met batterij 5 kWh (€)</th></tr></thead><tbody data-draw="dynamiek"></tbody></table></div>
-<ul class="en-cap"><li>De gemiddelde beursprijs was <span data-draw="b-jaar" data-source="beursniveau" data-field="jaar" data-row="0">—</span> €/MWh in het laatste jaar en <span data-draw="b-nu" data-source="beursniveau" data-field="nu" data-row="0">—</span> €/MWh in de laatste drie maanden.</li>
+<p class="en-mut">Jaarkost voor elektriciteit, berekend op jullie eigen kwartierverbruik.</p>
+<div class="en-wrap" style="margin-top:12px"><table class="klap" data-source="dynamiek" data-row-key="contract"><thead><tr><th data-field="contract">Contract</th><th data-field="laatste" data-kern="€ ">Laatste jaar (€)</th><th data-field="vorige">Jaar ervoor (€)</th><th data-field="duur">Aan beursprijs laatste 3 maanden (€)</th><th data-field="batterij">Laatste jaar met batterij 5 kWh (€)</th></tr></thead><tbody data-draw="dynamiek"></tbody></table></div>
+<details class="en-uitleg"><summary>Meer uitleg</summary><ul class="en-cap"><li>Dynamische contracten zijn berekend met de echte beursprijs van elk kwartier. Bij een variabel contract geldt de geschatte jaarprijs op de fiche.</li><li>De gemiddelde beursprijs was <span data-draw="b-jaar" data-source="beursniveau" data-field="jaar" data-row="0">—</span> €/MWh in het laatste jaar en <span data-draw="b-nu" data-source="beursniveau" data-field="nu" data-row="0">—</span> €/MWh in de laatste drie maanden.</li>
 <li>De derde kolom toont het laatste jaar opnieuw, met alle beursprijzen verhoogd tot het niveau van de laatste drie maanden. Bij een vast contract blijft de afnameprijs gelijk.</li>
 <li>Bij een vast contract is de terugleververgoeding die van de fiche. In werkelijkheid beweegt ze mee met de beurs.</li>
-<li>Dynamische formules in c€/kWh, zonder btw: <span data-draw="formules" data-source="kaarten">—</span></li></ul></div>
+<li>Dynamische formules in c€/kWh, zonder btw: <span data-draw="formules" data-source="kaarten">—</span></li></ul></details></div>
 <div class="en-card" id="fiche-opladen"><h2>Nieuwe tarieffiche toevoegen</h2>
 <p class="en-mut">Kies een of meer pdf’s van Energie.be, ook de fiches “Teruglevering online”. De prijzen worden in je browser uitgelezen; de pdf zelf wordt niet bewaard. Wat niet herkend wordt, vul je zelf aan.</p>
-<label class="en-drop"><b>Tarieffiches in pdf</b><input type="file" accept="application/pdf,.pdf" multiple data-pdf></label>
+<label class="en-drop"><b>Tarieffiches in pdf</b><span>Kies een of meer bestanden</span><input type="file" accept="application/pdf,.pdf" multiple data-pdf></label>
 <div class="en-rij" style="margin-top:12px"><button type="button" class="en-btn" data-manueel>Zonder pdf invullen</button></div>
 <div style="margin-top:12px" data-draw="fichestatus" aria-live="polite"></div>
 <p data-melding="bezig" hidden>Fiche wordt gelezen…</p>
@@ -106,7 +111,7 @@
 <p class="en-mut">Jullie meterdata, fiches, offertes, notities en instellingen staan alleen op dit toestel. Met een back-up zet je alles over naar een ander toestel, of terug als je browsergegevens gewist zijn.</p>
 <div class="en-rij" style="margin-top:14px"><button type="button" class="en-btn hoofd" data-backup>Back-up maken</button></div>
 <p class="en-cap" style="margin-top:10px" data-backupstand></p>
-<label class="en-drop"><b>Back-up terugzetten</b><input type="file" accept=".json,application/json" data-terugzetten></label>
+<label class="en-drop"><b>Back-up terugzetten</b><span>Kies je back-upbestand</span><input type="file" data-terugzetten></label>
 <div class="en-form" data-terugvraag hidden><p data-terugtekst></p><div class="en-rij"><button type="button" class="en-btn hoofd" data-terugja>Terugzetten</button><button type="button" class="en-btn" data-terugnee>Annuleren</button></div></div>
 <div style="margin-top:12px" data-draw="backupstatus" aria-live="polite"></div>
 <p class="en-cap" style="margin-top:10px">Een back-up bevat jullie verbruik per kwartier. Zet het bestand niet op GitHub, want daar is het openbaar.</p></div>
@@ -116,14 +121,14 @@
 <div style="margin-top:12px" data-draw="ghstatus" aria-live="polite"></div></div>
 <div class="en-card" id="meterdata"><h2>Nieuwe gegevens toevoegen</h2>
 <p class="en-mut">Kies een of meer csv-bestanden. Het dashboard herkent zelf wat erin zit en vult alleen aan wat nieuw of gewijzigd is.</p>
-<label class="en-drop"><b>Csv-bestanden</b><input type="file" accept=".csv,text/csv" multiple data-csv></label>
+<label class="en-drop"><b>Bestanden van Fluvius toevoegen</b><span>Kies een of meer csv-bestanden</span><input type="file" multiple data-csv></label>
 <div style="margin-top:12px" data-draw="csvstatus" aria-live="polite"></div>
-<ul class="en-cap">
+<details class="en-uitleg"><summary>Meer uitleg</summary><ul class="en-cap">
 <li><b>Elektriciteit:</b> in Mijn Fluvius bij je verbruikshistoriek, als kwartiertotalen. Een bestand vanaf de laatste datum hierboven volstaat.</li>
 <li><b>Gas:</b> op dezelfde plaats, als uurtotalen.</li>
 <li><b>Piekvermogen:</b> niet nodig, dat wordt uit de kwartierwaarden berekend.</li>
 <li><b>Beursprijzen en temperatuur:</b> komen vanzelf binnen. Lukt dat niet, download dan <a href="https://github.com/kennethgev/belpex-prijzen/tree/main/data" target="_blank" rel="noopener">hier</a> het bestand dayahead of weer_ukkel van het juiste jaar en kies het hierboven.</li>
-</ul>
+</ul></details>
 <p class="en-cap" style="margin-top:10px">Je kwartierwaarden blijven in de browser van dit toestel, zonder EAN-code of meternummer. Ze worden nergens naartoe gestuurd.</p></div>
 </section>
 
@@ -136,20 +141,20 @@
 <h2>Wat levert elke investering op?</h2>
 <p class="en-mut">Doorgerekend op jullie eigen kwartierwaarden van de laatste drie jaar. Dit is bij ideale werking; reken in de praktijk op iets minder.</p>
 <details class="en-inst" data-smaldicht open><summary>Instellingen aanpassen</summary><div class="en-ctl"><fieldset><legend>Heffingen</legend><div class="en-seg"><label><input type="radio" name="hef" data-param="hef" value="2027" checked><span>2027</span></label><label><input type="radio" name="hef" data-param="hef" value="2029"><span>Raming 2029</span></label><label><input type="radio" name="hef" data-param="hef" value="kaart"><span>Zoals op tariefkaart</span></label></div></fieldset><fieldset><legend>Gasketel aan vervanging toe?</legend><div class="en-seg"><label><input type="radio" name="ketel" data-param="ketel" value="nee" checked><span>Nee</span></label><label><input type="radio" name="ketel" data-param="ketel" value="ja"><span>Ja</span></label></div></fieldset><fieldset><legend>Rendement warmtepomp (SCOP)</legend><div class="en-seg"><label><input type="radio" name="scopwp" data-param="scopwp" value="3" checked><span>3,0</span></label><label><input type="radio" name="scopwp" data-param="scopwp" value="3.5"><span>3,5</span></label><label><input type="radio" name="scopwp" data-param="scopwp" value="4"><span>4,0</span></label><label><input type="radio" name="scopwp" data-param="scopwp" value="4.5"><span>4,5</span></label></div></fieldset><fieldset><legend>Rendement airco (SCOP)</legend><div class="en-seg"><label><input type="radio" name="scop" data-param="scop" value="3.5"><span>3,5</span></label><label><input type="radio" name="scop" data-param="scop" value="4" checked><span>4,0</span></label><label><input type="radio" name="scop" data-param="scop" value="4.5"><span>4,5</span></label><label><input type="radio" name="scop" data-param="scop" value="5"><span>5,0</span></label></div></fieldset><fieldset><legend>Inkomenscategorie premie</legend><div class="en-seg"><label><input type="radio" name="cat" data-param="cat" value="12" checked><span>1 of 2</span></label><label><input type="radio" name="cat" data-param="cat" value="3"><span>3</span></label><label><input type="radio" name="cat" data-param="cat" value="4"><span>4</span></label></div></fieldset></div></details>
-<div class="en-wrap"><table data-source="opties" data-row-key="optie"><thead><tr><th data-field="optie">Optie</th><th data-field="besparing">Besparing per jaar (€)</th><th data-field="investering">Netto-investering (€)</th><th data-field="terugverdientijd">Terugverdientijd (jaar)</th><th data-field="afname">Afname (kWh)</th><th data-field="piek">Maandpiek (kW)</th></tr></thead><tbody data-draw="opties"></tbody></table></div><div class="en-leg"><span><span class="en-pil p-goed">groen</span> tot 10 jaar</span><span><span class="en-pil p-matig">geel</span> 10 tot 15 jaar</span><span><span class="en-pil p-slecht">rood</span> langer of nooit</span></div>
-<ul class="en-cap">
+<div class="en-wrap"><table class="klap" data-source="opties" data-row-key="optie"><thead><tr><th data-field="optie">Optie</th><th data-field="besparing" data-kern="€ ">Besparing per jaar (€)</th><th data-field="investering">Netto-investering (€)</th><th data-field="terugverdientijd" data-kern="">Terugverdientijd</th><th data-field="afname">Afname (kWh)</th><th data-field="piek">Maandpiek (kW)</th></tr></thead><tbody data-draw="opties"></tbody></table></div><div class="en-leg"><span><span class="en-pil p-goed">groen</span> tot 10 jaar</span><span><span class="en-pil p-matig">geel</span> 10 tot 15 jaar</span><span><span class="en-pil p-slecht">rood</span> langer of nooit</span></div>
+<details class="en-uitleg"><summary>Meer uitleg</summary><ul class="en-cap">
 <li><b>Warmtepomp zonder gas:</b> lucht-water, neemt verwarming en warm water volledig over. De vaste gaskosten vallen weg.</li>
 <li><b>Hybride warmtepomp:</b> doet 70% van de verwarming, de ketel doet de rest en het warm water.</li>
 <li><b>Airco 50%:</b> de airco neemt de helft van de ruimteverwarming over. De waarde van koeling telt niet mee.</li>
 <li><b>Gasketel aan vervanging toe:</b> trekt € 3.600 voor een nieuwe ketel af van de warmtepomp zonder gas, omdat je die dan uitspaart.</li>
 <li><b>SCOP van een warmtepomp:</b> ongeveer 3 bij klassieke radiatoren op hoge temperatuur, 4 of meer bij vloerverwarming.</li>
-</ul>
+</ul></details>
 </div>
 <div class="en-card" id="offertes"><h2>Jullie offertes</h2>
 <p class="en-mut">Voeg een offerte toe en zie de terugverdientijd met de echte prijs. Een batterij wordt doorgerekend op de capaciteit die je invult.</p>
-<div class="en-wrap" style="margin-top:12px"><table data-source="offertekost" data-row-key="id"><thead><tr><th>Offerte</th><th data-field="soort">Soort</th><th data-field="netto">Netto (€)</th><th data-field="besparing">Besparing per jaar (€)</th><th data-field="terugverdientijd">Terugverdientijd (jaar)</th><th></th></tr></thead><tbody data-draw="offertes"></tbody></table></div>
+<div class="en-wrap" style="margin-top:12px"><table class="klap" data-source="offertekost" data-row-key="id"><thead><tr><th>Offerte</th><th data-field="soort">Soort</th><th data-field="netto">Netto (€)</th><th data-field="besparing" data-kern="€ ">Besparing per jaar (€)</th><th data-field="terugverdientijd" data-kern="">Terugverdientijd</th><th></th></tr></thead><tbody data-draw="offertes"></tbody></table></div>
 <p class="en-cap" data-geen-offertes>Nog geen offertes toegevoegd.</p>
-<form class="en-form" data-offerte><div class="en-velden">
+<details class="en-toevoegen"><summary>Offerte toevoegen</summary><form class="en-form" data-offerte><div class="en-velden">
 <label class="en-veld"><span>Wat</span><select class="dash-select" name="soort"><option value="batterij">Vaste batterij</option><option value="stekker">Stekkerbatterij</option><option value="warmtepomp">Warmtepomp zonder gas</option><option value="hybride">Hybride warmtepomp</option><option value="airco">Airco</option><option value="andere">Iets anders</option></select></label>
 <label class="en-veld"><span>Installateur of merk</span><input name="naam" required maxlength="60"></label>
 <label class="en-veld"><span>Prijs incl. btw (€)</span><input name="prijs" inputmode="decimal" required></label><label class="en-veld"><span>Premie (€)</span><input name="premie" inputmode="decimal" ></label>
@@ -158,7 +163,7 @@
 <label class="en-veld" data-bij="airco" hidden><span>Deel van de verwarming (%)</span><input name="aandeel" inputmode="decimal"></label>
 <label class="en-veld" data-bij="andere" hidden><span>Verwachte besparing per jaar (€)</span><input name="eigen" inputmode="decimal"></label>
 </div><p class="en-fout" data-ofmeld="getal" hidden>Vul een naam, een prijs en de gevraagde cijfers in.</p><p class="en-fout" data-ofmeld="fout" hidden>Bewaren of wissen is niet gelukt. Mogelijk is er geen opslagruimte op dit toestel, of je browser staat in privémodus.</p><p class="en-ok" data-ofmeld="ok" hidden>Offerte bewaard.</p>
-<div class="en-rij"><button type="submit" class="en-btn hoofd">Offerte toevoegen</button></div></form></div>
+<div class="en-rij"><button type="submit" class="en-btn hoofd">Offerte bewaren</button></div></form></details></div>
 <div class="en-card" id="vermogen" data-embeddable>
 <h2>Op de koudste dagen vraagt jullie huis gemiddeld <span data-draw="koudst" data-source="warmtevraag" data-field="kw" data-where="dag=1">—</span> kW warmte</h2>
 <p class="en-mut">Warmte voor verwarming en warm water per dag, van koudste naar zachtste dag. Een kleine warmtepomp van 5 à 6 kW lijkt te volstaan. Een installateur moet dat bevestigen met een warmteverliesberekening.</p>
@@ -179,5 +184,5 @@
 
 </div>
 </main>
-<script src="app/d3.min.js"></script><script src="script/lezer.js"></script><script src="script/model.js"></script><script src="app/opslag.js"></script><script src="app/app.js"></script>
+<script src="app/d3.min.js?v=12"></script><script src="script/lezer.js?v=12"></script><script src="script/model.js?v=12"></script><script src="app/opslag.js?v=12"></script><script src="app/app.js?v=12"></script>
 </body></html>

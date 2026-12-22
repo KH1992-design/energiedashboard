@@ -116,31 +116,35 @@ dash.draw('split',el=>{const g=dash.data('kost');el.replaceChildren();if(g.statu
 alle('[data-kleur]',e=>{e.style.background={stroom:STROOM,gas:GAS,zon:ZON}[e.dataset.kleur];});
 alle('input[data-param]',i=>i.addEventListener('change',()=>dash.setParams({[i.dataset.param]:i.value})));
 dash.draw('f-net',sel=>{const g=dash.data('nettarieven');sel.replaceChildren(...(g.status==='ok'?g.data:[]).map(r=>new Option(r.netbeheerder)));sel.value=dash.params().net||'Imewo';sel.onchange=()=>dash.setParams({net:sel.value});});
-[['elk','elektriciteit'],['gask','gas']].forEach(([p,soort])=>dash.draw('kies-'+p,sel=>{const g=dash.data('prijs'),d=(g.status==='ok'&&g.data||[]).filter(k=>k.soort===soort);sel.replaceChildren(...d.map(k=>new Option(k.fiche,k.id)));const c=d.find(k=>k.gekozen);if(c)sel.value=c.id;sel.onchange=async()=>{const w=sel.value;dash.setParams({[p]:w});try{const db=OPSLAG,o=dash.data('instellingen'),r=o.status==='ok'&&o.data.find(x=>x.id==='contract')||{};await db.doc('data/huis/instellingen/contract').set({elk:r.elk||'',gask:r.gask||'',[p]:w});}catch(e){}};}));
+[['elk','elektriciteit'],['gask','gas']].forEach(([p,soort])=>dash.draw('kies-'+p,sel=>{const g=dash.data('prijs'),d=(g.status==='ok'&&g.data||[]).filter(k=>k.soort===soort);sel.replaceChildren(...d.map(k=>new Option(kort(k.fiche),k.id)));const c=d.find(k=>k.gekozen);if(c)sel.value=c.id;sel.onchange=async()=>{const w=sel.value;dash.setParams({[p]:w});try{const db=OPSLAG,o=dash.data('instellingen'),r=o.status==='ok'&&o.data.find(x=>x.id==='contract')||{};await db.doc('data/huis/instellingen/contract').set({elk:r.elk||'',gask:r.gask||'',[p]:w});}catch(e){}};}));
 
-const labels=tb=>{const T=tb.closest('table'),H=T?[...T.querySelectorAll('thead th')].map(t=>t.textContent):[];tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{td.dataset.label=i?H[i]||'':'';}));};
+const labels=tb=>{const T=tb.closest('table'),H=T?[...T.querySelectorAll('thead th')].map(t=>t.textContent):[];tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{td.dataset.label=i?H[i]||'':'';if(i&&!H[i]&&!td.textContent&&!td.children.length)td.classList.add('niets');const h=T&&T.tHead.rows[0].cells[i];if(h&&h.dataset.kern!=null){td.classList.add('kern');td.dataset.voor=h.dataset.kern;td.dataset.na=h.dataset.na||'';}}));if(T&&T.matches('.klap'))klap(tb);};
+// Op een smartphone toont elke rij alleen naam en kerncijfer; een tik toont de rest
+const openrij=new Set(),smal=matchMedia('(max-width:700px)');
+const klap=tb=>[...tb.rows].forEach(tr=>{const k=tb.dataset.draw+'|'+tr.dataset.key,c=tr.cells[0];const zet=()=>{const o=openrij.has(k);tr.classList.toggle('open',o);if(smal.matches){c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded',String(o));}else{c.removeAttribute('tabindex');c.removeAttribute('role');c.removeAttribute('aria-expanded');}};
+ const wissel=()=>{if(!smal.matches)return;openrij.has(k)?openrij.delete(k):openrij.add(k);zet();};tr.onclick=e=>{if(!e.target.closest('input,button,select,a')&&(!tr.classList.contains('open')||e.target.closest('td')===c||e.target.closest('.kern')))wissel();};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wissel();}};zet();});
 const tabel=(naam,id,sleutel,cols,na)=>dash.draw(naam,tb=>{const g=dash.data(id),d=g.status==='ok'&&g.data||[];tb.replaceChildren(...d.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r[sleutel];cols.forEach(([c,f])=>{const td=document.createElement('td');td.textContent=f(r[c]);if(na)na(td,c,r,d);tr.append(td);});if(r.gekozen)tr.className='gekozen';return tr;}));labels(tb);});
-const s=v=>v;
+const s=v=>v,kort=v=>{const t=String(v).replace(/^Energie\.be /,'');return t.charAt(0).toUpperCase()+t.slice(1);};
 const pil=(td,k)=>{const e=document.createElement('span');e.className='en-pil p-'+k;e.textContent=td.textContent;td.replaceChildren(e);};
 const tvt=(td,v)=>pil(td,v==null||v>15?'slecht':v>10?'matig':'goed');
-tabel('opties','opties','optie',[['optie',s],['besparing',v=>nl(v)],['investering',v=>nl(v)],['terugverdientijd',v=>v==null?'nooit':v===0?'meteen':nl(v)],['afname',v=>nl(v)],['piek',v=>nl(v,2)]],(td,c,r,d)=>{if(c==='terugverdientijd')tvt(td,r[c]);if(c==='besparing'){const m=Math.max(...d.map(x=>x.besparing),1),b=Math.max(0,r.besparing)/m*100;td.style.background='linear-gradient(to left,color-mix(in srgb,'+STROOM+' 24%,transparent) '+b+'%,transparent '+b+'%) no-repeat center/100% 60%';}});
+tabel('opties','opties','optie',[['optie',s],['besparing',v=>nl(v)],['investering',v=>nl(v)],['terugverdientijd',v=>v==null?'nooit':v===0?'meteen':nl(v)+' jaar'],['afname',v=>nl(v)],['piek',v=>nl(v,2)]],(td,c,r,d)=>{if(c==='terugverdientijd')tvt(td,r[c]);if(c==='besparing'){const m=Math.max(...d.map(x=>x.besparing),1),b=Math.max(0,r.besparing)/m*100;td.style.background='linear-gradient(to left,color-mix(in srgb,'+STROOM+' 24%,transparent) '+b+'%,transparent '+b+'%) no-repeat center/100% 60%';}});
 tabel('jaren','jaren','periode',[['periode',s],['afname',v=>nl(v)],['injectie',v=>nl(v)],['gas',v=>nl(v)],['verwarming',v=>nl(v)],['warm_water',v=>nl(v)],['piek',v=>nl(v,2)]]);
 const leeg=(v,d=0)=>v==null?'—':nl(v,d);
 tabel('weer','weercorrectie','periode',[['periode',s],['graaddagen',v=>leeg(v)],['gas',v=>nl(v)],['gecorrigeerd',v=>leeg(v)],['per_graaddag',v=>leeg(v,2)]]);
-tabel('dynamiek','dynamiek','contract',[['contract',s],['laatste',v=>leeg(v)],['vorige',v=>leeg(v)],['duur',v=>leeg(v)],['batterij',v=>leeg(v)]],(td,c,r)=>{if(c==='contract'&&r.gekozen)td.style.fontWeight='700';});
+tabel('dynamiek','dynamiek','contract',[['contract',kort],['laatste',v=>leeg(v)],['vorige',v=>leeg(v)],['duur',v=>leeg(v)],['batterij',v=>leeg(v)]],(td,c,r)=>{if(c==='contract'&&r.gekozen)td.style.fontWeight='700';});
 const wisknop=(pad,mis)=>{const b=document.createElement('button');b.type='button';b.className='en-btn';b.textContent='Verwijder';let zeker=false;b.onclick=async()=>{if(!zeker){zeker=true;b.textContent='Zeker?';return;}try{const db=OPSLAG;await db.doc(pad).delete();}catch(e){mis();}};return b;};
 const ofmeld=n=>alle('[data-ofmeld]',e=>{e.hidden=e.dataset.ofmeld!==n;});
-tabel('offertes','offertekost','id',[['naam',s],['soort',s],['netto',v=>nl(v)],['besparing',v=>nl(v)],['terugverdientijd',v=>v==null?'nooit':nl(v,1)],['id',()=>'']],(td,c,r)=>{if(c==='terugverdientijd')tvt(td,r[c]);if(c==='id')td.append(wisknop('data/huis/offertes/'+r.id,()=>ofmeld('fout')));});
+tabel('offertes','offertekost','id',[['naam',s],['soort',s],['netto',v=>nl(v)],['besparing',v=>nl(v)],['terugverdientijd',v=>v==null?'nooit':nl(v,1)+' jaar'],['id',()=>'']],(td,c,r)=>{if(c==='terugverdientijd')tvt(td,r[c]);if(c==='id')td.append(wisknop('data/huis/offertes/'+r.id,()=>ofmeld('fout')));});
 dash.onData(()=>{const g=dash.data('offertes');alle('[data-geen-offertes]',p=>{p.hidden=g.status!=='ok'||g.data.length>0;});});
 dash.draw('pieken',tb=>{if(tb.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;const g=dash.data('piekmoment'),nt=dash.data('pieknotities'),N=Object.fromEntries((nt.status==='ok'?nt.data:[]).map(r=>[r.id,r.tekst]));
  tb.replaceChildren(...(g.status==='ok'&&g.data||[]).map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.moment;[r.moment,nl(r.piek,2),nl(r.duur),nl(r.meerkost,2),r.patroon].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===4)td.className='links';tr.append(td);});
   const td=document.createElement('td'),inp=document.createElement('input');inp.className='en-noot';inp.maxLength=80;inp.placeholder='Wat stond aan?';inp.setAttribute('aria-label','Notitie bij '+r.moment);inp.value=N[r.id]||'';inp.onchange=async()=>{let ok=true;try{const db=OPSLAG;await db.doc('data/huis/pieken/'+r.id).set({tekst:inp.value.trim()});}catch(e){ok=false;}alle('[data-nootfout]',e=>{e.hidden=ok;});};td.append(inp);tr.append(td);return tr;}));labels(tb);});
 const PAD='data/huis/tarieven';
 const meld=n=>alle('[data-melding]',e=>{e.hidden=e.dataset.melding!==n;});
-tabel('fiches','fichekost','fiche',[['fiche',s],['soort',s],['energieprijs',v=>nl(v,2)],['jaarkost',v=>nl(v)],['id',()=>'']],(td,c,r)=>{
+tabel('fiches','fichekost','fiche',[['fiche',kort],['soort',s],['energieprijs',v=>nl(v,2)],['jaarkost',v=>nl(v)],['id',()=>'']],(td,c,r)=>{
  if(c==='soort')pil(td,r.gas?'gas':'stroom');
  if(c!=='id')return;
- if(r.gekozen)td.append('in gebruik ');
+ if(r.gekozen){td.textContent='in gebruik';pil(td,'goed');}
  if(!/^(basis|markt)-/.test(r.id)){td.append(wisknop(PAD+'/'+r.id,()=>meld('wisfout')));}
 });
 
@@ -154,7 +158,7 @@ dash.draw('formules',el=>{const g=dash.data('kaarten'),t=v=>(v<0?' − ':' + ')+
 if(matchMedia('(max-width:700px)').matches)alle('[data-smaldicht]',d=>{d.open=false;});
 // Tabbladen
 const toon=(id,link)=>{if(!['advies','verbruik','slim','tarieven','gegevens'].includes(id))return;alle('.en-tab',t=>{t.hidden=t.id!==id;});alle('[data-tab]',b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(link){dash.setLink(id);alle('[data-tab="'+id+'"]',b=>b.scrollIntoView({block:'nearest',inline:'center'}));}};
-alle('[data-tab]',b=>b.addEventListener('click',()=>toon(b.dataset.tab,true)));
+alle('[data-tab]',b=>b.addEventListener('click',()=>{toon(b.dataset.tab,true);if(smal.matches)scrollTo(0,0);}));
 toon(location.hash.slice(1),false);
 let open='verbruik';
 window.addEventListener('beforeprint',()=>alle('.en-tab',t=>{if(!t.hidden)open=t.id;t.hidden=false;}));
@@ -267,8 +271,8 @@ const PRIVE=/^data\/huis\/(meter|tarieven|offertes|pieken|instellingen)\//,OPENB
 const vinger=()=>{const s=JSON.stringify([Object.entries(OPSLAG.alles()).filter(([p])=>PRIVE.test(p)).sort((a,b)=>a[0]<b[0]?-1:1),Object.entries(dash.params()).sort()]);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;};
 const heeftmeter=()=>dash.data('meter_nieuw').data.length>0;
 const backupstand=()=>{const r=OPSLAG.doc('lokaal/backup').get();alle('[data-backupstand]',e=>{e.textContent=!heeftmeter()?'Er valt nog niets te bewaren.':!r?'Op dit toestel is nog geen back-up gemaakt.':'Laatste back-up: '+tijdstip(r.op)+'. '+(r.v===vinger()?'Daarna is er niets gewijzigd.':'Daarna zijn er wijzigingen. Maak best een nieuwe.');});alle('[data-backup]',b=>{b.disabled=!heeftmeter();});};
-dash.onData(()=>{if(dash.data('meter_nieuw').status!=='ok')return;alle('#start',e=>{e.hidden=heeftmeter();});backupstand();});
-alle('[data-begin]',b=>b.addEventListener('click',()=>{toon('gegevens',true);document.getElementById(b.dataset.begin).scrollIntoView({block:'start'});}));
+dash.onData(()=>{if(dash.data('meter_nieuw').status!=='ok')return;const vol=heeftmeter();alle('#start',e=>{e.hidden=vol;});alle('.en',e=>{e.classList.remove('laden');e.classList.toggle('leeg',!vol);});backupstand();});
+alle('[data-begin]',b=>b.addEventListener('click',()=>document.querySelector('[data-'+b.dataset.begin+']').click()));
 alle('[data-backup]',b=>b.addEventListener('click',async()=>{try{const nu=new Date(),blob=new Blob([JSON.stringify({soort:'energie-backup',versie:1,gemaakt:nu.toISOString(),params:dash.params(),docs:OPSLAG.alles()})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='energie-backup-'+nu.toLocaleDateString('sv-SE')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  bkzeg('ok','Back-up gemaakt: '+a.download+'. Je vindt het bestand bij je downloads.');await OPSLAG.doc('lokaal/backup').stil({op:nu.toISOString(),v:vinger()}).catch(()=>{});backupstand();}catch(e){bkzeg('fout','Back-up maken is niet gelukt.');}}));
@@ -280,14 +284,15 @@ const terugdicht=()=>{terug=null;alle('[data-terugvraag]',e=>{e.hidden=true;});}
 alle('[data-terugzetten]',inp=>inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;terugdicht();bkzeg();
  try{terug=leesbackup(await f.text());const n=c=>Object.keys(terug.docs).filter(p=>p.startsWith('data/huis/'+c+'/')).length,m=(a,een,meer)=>a+' '+(a===1?een:meer);
   alle('[data-terugtekst]',e=>{e.textContent='Back-up van '+tijdstip(terug.gemaakt)+': '+[m(n('meter'),'maand','maanden')+' meterdata',m(n('tarieven'),'eigen fiche','eigen fiches'),m(n('offertes'),'offerte','offertes'),m(n('pieken'),'notitie','notities')].join(', ')+'.'+(heeftmeter()?' Terugzetten vervangt de meterdata, fiches, offertes, notities en instellingen die nu op dit toestel staan.':'');});
-  alle('[data-terugvraag]',e=>{e.hidden=false;});}
+  if(heeftmeter())alle('[data-terugvraag]',e=>{e.hidden=false;});else await terugzetten();}
  catch(e){terug=null;bkzeg('fout',f.name+' is geen geldige back-up van dit dashboard. Er is niets gewijzigd.');}
  inp.value='';}));
 alle('[data-terugnee]',b=>b.addEventListener('click',()=>{terugdicht();bkzeg('ok','Geannuleerd. Er is niets gewijzigd.');}));
-alle('[data-terugja]',b=>b.addEventListener('click',async()=>{if(!terug)return;const j=terug,nu=OPSLAG.alles(),nieuw={'dash/params':j.params};
+const terugzetten=async()=>{if(!terug)return;const j=terug,nu=OPSLAG.alles(),nieuw={'dash/params':j.params};
  // Openbare gegevens: de volledigste versie wint, zodat een oude back-up niets nieuws wist
  for(const [p,v] of Object.entries(j.docs))if(PRIVE.test(p)||!nu[p]||JSON.stringify(v).length>JSON.stringify(nu[p]).length)nieuw[p]=v;
- terugdicht();try{await OPSLAG.vervang(p=>PRIVE.test(p),nieuw);bkzeg('ok','Back-up teruggezet.');await OPSLAG.doc('lokaal/backup').stil({op:j.gemaakt,v:vinger()});backupstand();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){bkzeg('fout','Terugzetten is niet gelukt. De gegevens op dit toestel zijn niet gewijzigd.');}}));
+ terugdicht();try{await OPSLAG.vervang(p=>PRIVE.test(p),nieuw);bkzeg('ok','Back-up teruggezet.');await OPSLAG.doc('lokaal/backup').stil({op:j.gemaakt,v:vinger()});backupstand();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){bkzeg('fout','Terugzetten is niet gelukt. De gegevens op dit toestel zijn niet gewijzigd.');}};
+alle('[data-terugja]',b=>b.addEventListener('click',terugzetten));
 
 const M=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const mnd=m=>M[Number(m.slice(5))-1]+' '+m.slice(0,4);
